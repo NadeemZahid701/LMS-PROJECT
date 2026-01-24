@@ -19,7 +19,7 @@ router.get('/student/:studentId', auth, async (req, res) => {
     }
 
     const grades = await Grade.find({
-      student: req.params.studentId
+      student: req.params.studentIdThis 
     })
     .populate('course', 'title courseCode credits')
     .populate('instructor', 'firstName lastName')

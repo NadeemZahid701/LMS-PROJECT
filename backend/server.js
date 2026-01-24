@@ -3,9 +3,10 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 
-// Load environment variables
-dotenv.config();
+// Load environment variables from the backend directory
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -71,28 +72,60 @@ app.use('*', (req, res) => {
 });
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-  .then(() => {
-    console.log('Connected to MongoDB');
-    console.log('Database URI:', process.env.MONGODB_URI);
-
-    // Start server
-    const PORT = process.env.PORT || 5000;
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-      console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-      if (process.env.NODE_ENV === 'development') {
-        console.log('To create admin user, run: npm run create-admin');
-      }
-    });
-  })
-  .catch((error) => {
-    console.error('MongoDB connection error:', error);
-    process.exit(1);
+const startServer = () => {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log('✅ Using in-memory MongoDB database.');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Note: Data will not persist between server restarts.');
+    }
   });
+};
+
+const connectDB = async () => {
+  try {
+    // Use MongoDB Memory Server for development/testing
+    if (process.env.NODE_ENV === 'development' || process.env.MONGODB_URI === 'mongodb://localhost:27017/edu-manage') {
+      console.log('Starting MongoDB Memory Server...');
+      let mongoServer;
+      try {
+        mongoServer = await MongoMemoryServer.create();
+        const mongoUri = mongoServer.getUri();
+        await mongoose.connect(mongoUri, {
+          useNewUrlParser: true,
+          useUnifiedTopology: true,
+        });
+        console.log('✅ Connected to in-memory MongoDB');
+        startServer();
+      } catch (memoryError) {
+        console.error('MongoDB Memory Server error:', memoryError.message);
+        console.log('Falling back to connection attempt...');
+        // Try to connect to a local MongoDB instance if Memory Server fails
+        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/edu-manage', {
+          useNewUrlParser: true,
+          useUnifiedTopology: true,
+        });
+        console.log('✅ Connected to MongoDB');
+        startServer();
+      }
+    } else {
+      // Production: use provided MONGODB_URI
+      await mongoose.connect(process.env.MONGODB_URI, {
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+      });
+      console.log('✅ Connected to MongoDB');
+      startServer();
+    }
+  } catch (error) {
+    console.error('Database connection error:', error.message);
+    process.exit(1);
+  }
+};
+
+connectDB();
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err, promise) => {

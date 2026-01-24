@@ -10,7 +10,7 @@ const router = express.Router();
 // Generate JWT token
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN
+    expiresIn: process.env.JWT_EXPIRE || '7d'
   });
 };
 
@@ -79,17 +79,22 @@ router.post('/register', [
 
     // If instructor, create notification for admins
     if (role === 'instructor') {
-      const Notification = require('../models/Notification');
-      await Notification.notifyAdmins(
-        'New Instructor Registration',
-        `${firstName} ${lastName} (${email}) has registered as an instructor and requires document verification.`,
-        'system',
-        {
-          targetId: user._id,
-          targetUrl: `/admin/instructor-verification`,
-          actionRequired: true
-        }
-      );
+      try {
+        const Notification = require('../models/Notification');
+        await Notification.notifyAdmins(
+          'New Instructor Registration',
+          `${firstName} ${lastName} (${email}) has registered as an instructor and requires document verification.`,
+          'system',
+          {
+            targetId: user._id,
+            targetUrl: `/admin/instructor-verification`,
+            actionRequired: true
+          }
+        );
+      } catch (notificationError) {
+        console.warn('Warning: Failed to create notification for admins:', notificationError.message);
+        // Don't throw - notification failure shouldn't block registration
+      }
     }
 
     // Generate token
