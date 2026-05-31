@@ -1,7 +1,7 @@
 {
   "name": "cms-backend",
   "version": "1.0.0",
-  "description": "Course Management System Backend API",
+  "description": "EduManage backend API for authentication, courses, assignments, attendance, grades, messaging, and uploads.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

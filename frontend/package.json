@@ -1,7 +1,7 @@
 {
   "name": "cms-frontend",
   "version": "1.0.0",
-  "description": "Course Management System Frontend",
+  "description": "EduManage frontend for course management, assignments, attendance, grading, and messaging.",
   "private": true,
   "dependencies": {
     "@headlessui/react": "^1.7.17",

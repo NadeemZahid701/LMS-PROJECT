@@ -2,14 +2,36 @@
 
 Modern full-stack learning management system built with the MERN stack. Students enroll in courses, submit assignments, and track progress. Instructors create content, manage assessments, and grade work. Admins oversee approvals, users, and platform activity.
 
+[![License](https://img.shields.io/github/license/NadeemZahid701/LMS-PROJECT?style=for-the-badge)](LICENSE.md)
+[![Repo](https://img.shields.io/badge/github-LMS--PROJECT-181717?style=for-the-badge&logo=github)](https://github.com/NadeemZahid701/LMS-PROJECT)
+[![Stack](https://img.shields.io/badge/stack-MERN-0f766e?style=for-the-badge)](https://www.mongodb.com/mern-stack)
+
 ## About The Project
 
 EduManage is an educational management platform for organizing courses, users, submissions, attendance, grades, and messaging in one system. It uses role-based access control and a clean UI so each user type sees the tools relevant to their workflow. The project demonstrates full-stack architecture with secure authentication, file uploads, validation, and dashboard-driven management.
+
+## Highlights
+
+- Role-based login and protected routes for students, instructors, and admins
+- Course publishing, enrollment, and approval workflow
+- Assignment upload, submission review, grading, and feedback
+- Attendance tracking and analytics-ready reporting
+- Internal messaging between students and instructors
+- Secure file uploads for documents, profiles, materials, and submissions
+
+## Tech Stack
+
+- Frontend: React 18, React Router, Tailwind CSS, Headless UI, Axios, React Hot Toast, Heroicons
+- Backend: Node.js, Express.js, MongoDB, Mongoose, JWT, bcryptjs, Express Validator, Multer, Nodemailer, Socket.IO
 
 ## Built With
 
 - React 18, React Router, Tailwind CSS, Headless UI, Axios, React Hot Toast, Heroicons
 - Node.js, Express.js, MongoDB, Mongoose, JWT, bcryptjs, Express Validator, Multer
+
+## Screenshots
+
+The repository does not include exported screenshots yet. If you want to add them later, place images in a folder like `docs/screenshots/` and link them here.
 
 ## Getting Started
 
@@ -24,7 +46,7 @@ EduManage is an educational management platform for organizing courses, users, s
 1. Clone the repo
    ```bash
    git clone https://github.com/NadeemZahid701/LMS-PROJECT.git
-   cd edu-manage
+   cd LMS-PROJECT
    ```
 
 2. Backend setup
@@ -92,7 +114,7 @@ Example student flow: Register → Browse courses → Enroll → Submit assignme
 ## Project Structure
 
 ```
-edu-manage/
+LMS-PROJECT/
 ├── backend/
 │   ├── models/         # MongoDB schemas
 │   ├── routes/         # API endpoints
