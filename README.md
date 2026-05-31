@@ -1,10 +1,10 @@
 # EduManage
 
-Full-stack course management system built with MERN. Students enroll in courses, submit assignments, track attendance and grades. Instructors create/manage courses, grade submissions, and track student progress. Admins verify instructors, approve courses, and oversee platform.
+Modern full-stack learning management system built with the MERN stack. Students enroll in courses, submit assignments, and track progress. Instructors create content, manage assessments, and grade work. Admins oversee approvals, users, and platform activity.
 
 ## About The Project
 
-EduManage is a complete educational management platform addressing the need for streamlined course and student management in institutions. It combines role-based access control with a modern, intuitive interface where students discover and enroll in courses, instructors manage content and assess work, and administrators oversee the entire ecosystem. The project demonstrates full-stack architecture with secure authentication, file handling, and real-time dashboards.
+EduManage is an educational management platform for organizing courses, users, submissions, attendance, grades, and messaging in one system. It uses role-based access control and a clean UI so each user type sees the tools relevant to their workflow. The project demonstrates full-stack architecture with secure authentication, file uploads, validation, and dashboard-driven management.
 
 ## Built With
 
@@ -23,7 +23,7 @@ EduManage is a complete educational management platform addressing the need for 
 
 1. Clone the repo
    ```bash
-   git clone https://github.com/tumansutradhar/edu-manage.git
+   git clone https://github.com/NadeemZahid701/LMS-PROJECT.git
    cd edu-manage
    ```
 
@@ -152,7 +152,7 @@ Tuman Sutradhar
 - Email: connect.tuman@gmail.com
 - LinkedIn: [Tuman Sutradhar](https://www.linkedin.com/in/tumansutradhar/)
 
-Project Link: [https://github.com/tumansutradhar/edu-manage](https://github.com/tumansutradhar/edu-manage)
+Project Link: [https://github.com/NadeemZahid701/LMS-PROJECT](https://github.com/NadeemZahid701/LMS-PROJECT)
 
 ## Acknowledgments
 
