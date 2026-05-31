@@ -18,7 +18,8 @@ import {
   DocumentCheckIcon,
   BellIcon,
   LockClosedIcon,
-  PlayIcon
+  PlayIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 
 const HomePage = () => {
@@ -33,6 +34,7 @@ const HomePage = () => {
     totalEnrollments: 0
   });
   const [loading, setLoading] = useState(true);
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   useEffect(() => {
     fetchPlatformStats();
@@ -289,7 +291,10 @@ const HomePage = () => {
                     Start Free Account
                     <ArrowRightIcon className="h-5 w-5 ml-2" />
                   </Link>
-                  <button className="btn border-white text-white hover:bg-white hover:text-primary-600 text-lg px-8 py-4 flex items-center justify-center">
+                  <button
+                    onClick={() => setIsDemoOpen(true)}
+                    className="btn border-white text-white hover:bg-white hover:text-primary-600 text-lg px-8 py-4 flex items-center justify-center"
+                  >
                     <PlayIcon className="h-5 w-5 mr-2" />
                     View Demo
                   </button>
@@ -337,6 +342,35 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Demo Video Modal */}
+      {isDemoOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[100] p-4">
+          <div className="bg-white rounded-xl w-full max-w-4xl overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-4 border-b">
+              <h3 className="text-lg font-semibold text-gray-900">EduManage Demo</h3>
+              <button
+                onClick={() => setIsDemoOpen(false)}
+                className="text-gray-500 hover:text-gray-700"
+                aria-label="Close demo"
+              >
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+
+            <div className="p-4 bg-black">
+              <video
+                controls
+                autoPlay
+                className="w-full rounded-lg"
+                src="https://www.w3schools.com/html/mov_bbb.mp4"
+              >
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Features Section */}
       <section id="features" className="py-20 bg-white">

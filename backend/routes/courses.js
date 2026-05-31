@@ -14,6 +14,7 @@ router.get('/', [
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Limit must be between 1 and 100'),
   query('category').optional().trim(),
   query('level').optional().isIn(['Beginner', 'Intermediate', 'Advanced']),
+  query('featured').optional().isBoolean().withMessage('featured must be true or false'),
   query('search').optional().trim()
 ], async (req, res) => {
   try {
@@ -38,6 +39,10 @@ router.get('/', [
     
     if (req.query.level) {
       filter.level = req.query.level;
+    }
+
+    if (req.query.featured !== undefined) {
+      filter.isFeatured = req.query.featured === 'true';
     }
     
     if (req.query.search) {
@@ -112,7 +117,16 @@ router.post('/', [
   body('maxStudents').isInt({ min: 1 }).withMessage('Maximum students must be at least 1'),
   body('fees').isFloat({ min: 0 }).withMessage('Fees must be a positive number'),
   body('category').notEmpty().withMessage('Category is required'),
-  body('level').isIn(['Beginner', 'Intermediate', 'Advanced']).withMessage('Invalid level')
+  body('level').isIn(['Beginner', 'Intermediate', 'Advanced']).withMessage('Invalid level'),
+  body('thumbnailImage').optional().isString(),
+  body('coverImage').optional().isObject(),
+  body('coverImage.url').optional().isString(),
+  body('coverImage.filename').optional().isString(),
+  body('coverImage.altText').optional().isString(),
+  body('galleryImages').optional().isArray(),
+  body('galleryImages.*.url').optional().isString(),
+  body('galleryImages.*.filename').optional().isString(),
+  body('galleryImages.*.altText').optional().isString()
   // Removed duration validation - now optional
 ], async (req, res) => {
   try {
@@ -138,6 +152,13 @@ router.post('/', [
       ...req.body,
       instructor: req.user._id,
       courseCode: req.body.courseCode.toUpperCase(),
+      thumbnailImage: req.body.thumbnailImage || req.body.coverImage?.url || '',
+      coverImage: req.body.coverImage || {
+        url: req.body.thumbnailImage || '',
+        filename: '',
+        altText: req.body.title || ''
+      },
+      galleryImages: req.body.galleryImages || [],
       isApproved: false // Courses always need admin approval
     };
 
@@ -153,6 +174,71 @@ router.post('/', [
   } catch (error) {
     console.error('Create course error:', error);
     res.status(500).json({ message: 'Server error while creating course' });
+  }
+});
+
+// @route   PUT /api/courses/:id/images
+// @desc    Update course cover and gallery images
+// @access  Private (Instructor, Admin)
+router.put('/:id/images', [
+  auth,
+  authorize('instructor', 'admin'),
+  body('thumbnailImage').optional().isString(),
+  body('coverImage').optional().isObject(),
+  body('coverImage.url').optional().isString(),
+  body('coverImage.filename').optional().isString(),
+  body('coverImage.altText').optional().isString(),
+  body('galleryImages').optional().isArray(),
+  body('galleryImages.*.url').optional().isString(),
+  body('galleryImages.*.filename').optional().isString(),
+  body('galleryImages.*.altText').optional().isString()
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Validation errors',
+        errors: errors.array()
+      });
+    }
+
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
+    }
+
+    if (req.user.role !== 'admin' && course.instructor.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized to update images for this course' });
+    }
+
+    if (req.body.coverImage) {
+      course.coverImage = {
+        ...course.coverImage,
+        ...req.body.coverImage
+      };
+    }
+
+    if (req.body.thumbnailImage !== undefined) {
+      course.thumbnailImage = req.body.thumbnailImage;
+    } else if (req.body.coverImage?.url) {
+      course.thumbnailImage = req.body.coverImage.url;
+    }
+
+    if (Array.isArray(req.body.galleryImages)) {
+      course.galleryImages = req.body.galleryImages;
+    }
+
+    await course.save();
+
+    res.json({
+      message: 'Course images updated successfully',
+      coverImage: course.coverImage,
+      thumbnailImage: course.thumbnailImage,
+      galleryImages: course.galleryImages
+    });
+  } catch (error) {
+    console.error('Update course images error:', error);
+    res.status(500).json({ message: 'Server error while updating course images' });
   }
 });
 

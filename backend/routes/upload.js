@@ -9,6 +9,7 @@ const router = express.Router();
 // Ensure upload directories exist
 const uploadDirs = [
     'uploads/course-materials',
+    'uploads/course-thumbnails',
     'uploads/documents',
     'uploads/videos',
     'uploads/profiles'
@@ -30,6 +31,8 @@ const materialStorage = multer.diskStorage({
             uploadPath = 'uploads/videos';
         } else if (type === 'document' || type === 'pdf' || type === 'note') {
             uploadPath = 'uploads/documents';
+        } else if (type === 'course-thumbnail' || type === 'course-gallery') {
+            uploadPath = 'uploads/course-thumbnails';
         }
 
         cb(null, uploadPath);

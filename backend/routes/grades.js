@@ -11,6 +11,7 @@ const router = express.Router();
 // @route   GET /api/grades/student/:studentId
 // @desc    Get grades for a student
 // @access  Private
+// http://localhost:5000/api/student/123
 router.get('/student/:studentId', auth, async (req, res) => {
   try {
     // Students can only view their own grades

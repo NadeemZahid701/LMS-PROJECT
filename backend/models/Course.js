@@ -73,11 +73,43 @@ const courseSchema = new mongoose.Schema({
       default: Date.now
     }
   }],
+  coverImage: {
+    url: {
+      type: String,
+      default: ''
+    },
+    filename: {
+      type: String,
+      default: ''
+    },
+    altText: {
+      type: String,
+      default: ''
+    }
+  },
+  galleryImages: [{
+    url: {
+      type: String,
+      required: true
+    },
+    filename: {
+      type: String,
+      default: ''
+    },
+    altText: {
+      type: String,
+      default: ''
+    }
+  }],
   isActive: {
     type: Boolean,
     default: true
   },
   isApproved: {
+    type: Boolean,
+    default: false
+  },
+  isFeatured: {
     type: Boolean,
     default: false
   },

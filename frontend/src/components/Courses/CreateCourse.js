@@ -5,6 +5,7 @@ import {
   PlusIcon, 
   TrashIcon, 
   DocumentIcon,
+  PhotoIcon,
   LockClosedIcon,
   LockOpenIcon,
   CloudArrowUpIcon
@@ -24,7 +25,14 @@ const CreateCourse = () => {
     category: '',
     level: 'Beginner',
     prerequisites: [''],
-    materials: []
+    materials: [],
+    thumbnailImage: '',
+    coverImage: {
+      url: '',
+      filename: '',
+      altText: ''
+    },
+    galleryImages: []
   });
 
   const [uploadingFiles, setUploadingFiles] = useState([]);
@@ -35,7 +43,7 @@ const CreateCourse = () => {
   ];
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, type } = e.target;
     
     setFormData(prev => ({
       ...prev,
@@ -155,6 +163,91 @@ const CreateCourse = () => {
     }
   };
 
+  const handleCourseCoverUpload = async (file) => {
+    if (!file) return;
+
+    // 10MB max for cover images
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Cover image must be less than 10MB');
+      return;
+    }
+
+    try {
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', file);
+      uploadFormData.append('type', 'course-thumbnail');
+
+      const response = await axios.post('/api/upload', uploadFormData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      const imageUrl = response.data.url || response.data.filePath;
+
+      setFormData(prev => ({
+        ...prev,
+        thumbnailImage: imageUrl,
+        coverImage: {
+          url: imageUrl,
+          filename: response.data.filename || '',
+          altText: prev.title || file.name
+        }
+      }));
+
+      toast.success('Course cover uploaded successfully');
+    } catch (error) {
+      console.error('Course cover upload error:', error);
+      toast.error(error.response?.data?.message || 'Failed to upload course cover');
+    }
+  };
+
+  const handleGalleryUpload = async (file) => {
+    if (!file) return;
+
+    if (formData.galleryImages.length >= 5) {
+      toast.error('You can upload up to 5 gallery images');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Gallery image must be less than 10MB');
+      return;
+    }
+
+    try {
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', file);
+      uploadFormData.append('type', 'course-gallery');
+
+      const response = await axios.post('/api/upload', uploadFormData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      const imageUrl = response.data.url || response.data.filePath;
+      const newImage = {
+        url: imageUrl,
+        filename: response.data.filename || '',
+        altText: formData.title ? `${formData.title} gallery image` : file.name
+      };
+
+      setFormData(prev => ({
+        ...prev,
+        galleryImages: [...prev.galleryImages, newImage]
+      }));
+
+      toast.success('Gallery image uploaded successfully');
+    } catch (error) {
+      console.error('Gallery upload error:', error);
+      toast.error(error.response?.data?.message || 'Failed to upload gallery image');
+    }
+  };
+
+  const removeGalleryImage = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      galleryImages: prev.galleryImages.filter((_, i) => i !== index)
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -197,6 +290,13 @@ const CreateCourse = () => {
       const cleanedData = {
         ...formData,
         prerequisites: formData.prerequisites.filter(p => p.trim() !== ''),
+        thumbnailImage: formData.coverImage.url || formData.thumbnailImage || '',
+        coverImage: {
+          url: formData.coverImage.url || formData.thumbnailImage || '',
+          filename: formData.coverImage.filename || '',
+          altText: formData.coverImage.altText || formData.title || ''
+        },
+        galleryImages: formData.galleryImages,
         materials: formData.materials.map(material => ({
           title: material.title,
           type: material.type,
@@ -359,6 +459,90 @@ const CreateCourse = () => {
               className="input"
               placeholder="Describe what students will learn in this course..."
             />
+          </div>
+        </div>
+
+        {/* Course Images */}
+        <div className="card">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Course Images</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Cover Image
+              </label>
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleCourseCoverUpload(e.target.files[0])}
+                  className="hidden"
+                  id="course-cover-upload"
+                />
+                <label
+                  htmlFor="course-cover-upload"
+                  className="cursor-pointer inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <CloudArrowUpIcon className="h-5 w-5 mr-2" />
+                  Upload Cover
+                </label>
+                <p className="text-xs text-gray-500 mt-2">PNG, JPG, GIF up to 10MB</p>
+
+                {formData.coverImage.url && (
+                  <div className="mt-3">
+                    <img
+                      src={formData.coverImage.url}
+                      alt="Course cover preview"
+                      className="h-32 w-full object-cover rounded-md"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Gallery Images (Optional)
+              </label>
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleGalleryUpload(e.target.files[0])}
+                  className="hidden"
+                  id="course-gallery-upload"
+                />
+                <label
+                  htmlFor="course-gallery-upload"
+                  className="cursor-pointer inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <PhotoIcon className="h-5 w-5 mr-2" />
+                  Add Gallery Image
+                </label>
+                <p className="text-xs text-gray-500 mt-2">Up to 5 images</p>
+
+                {formData.galleryImages.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {formData.galleryImages.map((image, index) => (
+                      <div key={`${image.url}-${index}`} className="relative">
+                        <img
+                          src={image.url}
+                          alt={image.altText || `Gallery ${index + 1}`}
+                          className="h-20 w-full object-cover rounded-md"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-1"
+                        >
+                          <TrashIcon className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 

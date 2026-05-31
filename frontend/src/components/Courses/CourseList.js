@@ -183,9 +183,17 @@ const CourseList = () => {
           {courses.map((course) => (
             <div key={course._id} className="card hover:shadow-md transition-shadow duration-200">
               {/* Course Image */}
-              <div className="h-48 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg mb-4 flex items-center justify-center">
-                <BookOpenIcon className="h-16 w-16 text-white" />
-              </div>
+              {course.coverImage?.url || course.thumbnailImage ? (
+                <img
+                  src={course.coverImage?.url || course.thumbnailImage}
+                  alt={course.coverImage?.altText || course.title}
+                  className="h-48 w-full object-cover rounded-lg mb-4"
+                />
+              ) : (
+                <div className="h-48 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg mb-4 flex items-center justify-center">
+                  <BookOpenIcon className="h-16 w-16 text-white" />
+                </div>
+              )}
 
               {/* Course Info */}
               <div className="space-y-3">

@@ -86,14 +86,16 @@ const startServer = () => {
 
 const connectDB = async () => {
   try {
-    // Use MongoDB Memory Server for development/testing
-    if (process.env.NODE_ENV === 'development' || process.env.MONGODB_URI === 'mongodb://localhost:27017/edu-manage') {
+    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/edu-manage';
+    const useInMemoryDb = process.env.USE_IN_MEMORY_DB === 'true';
+
+    // Optional in-memory DB mode for quick local testing
+    if (useInMemoryDb) {
       console.log('Starting MongoDB Memory Server...');
-      let mongoServer;
       try {
-        mongoServer = await MongoMemoryServer.create();
-        const mongoUri = mongoServer.getUri();
-        await mongoose.connect(mongoUri, {
+        const memoryServer = await MongoMemoryServer.create();
+        const memoryMongoUri = memoryServer.getUri();
+        await mongoose.connect(memoryMongoUri, {
           useNewUrlParser: true,
           useUnifiedTopology: true,
         });
@@ -101,9 +103,8 @@ const connectDB = async () => {
         startServer();
       } catch (memoryError) {
         console.error('MongoDB Memory Server error:', memoryError.message);
-        console.log('Falling back to connection attempt...');
-        // Try to connect to a local MongoDB instance if Memory Server fails
-        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/edu-manage', {
+        console.log('Falling back to persistent MongoDB connection...');
+        await mongoose.connect(mongoUri, {
           useNewUrlParser: true,
           useUnifiedTopology: true,
         });
@@ -111,8 +112,8 @@ const connectDB = async () => {
         startServer();
       }
     } else {
-      // Production: use provided MONGODB_URI
-      await mongoose.connect(process.env.MONGODB_URI, {
+      // Default mode: persistent MongoDB
+      await mongoose.connect(mongoUri, {
         useNewUrlParser: true,
         useUnifiedTopology: true,
       });

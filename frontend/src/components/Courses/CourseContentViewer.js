@@ -195,10 +195,20 @@ const CourseContentViewer = ({
                         <div className="p-6">
                             {/* Material content preview or direct link */}
                             <div className="text-center">
-                                {(() => {
-                                    const ModalIcon = getIconForType(selectedMaterial.type);
-                                    return <ModalIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />;
-                                })()}
+                                {selectedMaterial.type === 'video' ? (
+                                    <video
+                                        controls
+                                        className="w-full rounded-lg mb-4"
+                                        src={selectedMaterial.url}
+                                    >
+                                        Your browser does not support video playback.
+                                    </video>
+                                ) : (
+                                    (() => {
+                                        const ModalIcon = getIconForType(selectedMaterial.type);
+                                        return <ModalIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />;
+                                    })()
+                                )}
                                 <p className="text-gray-600 mb-4">
                                     {selectedMaterial.description || 'Click below to access this material'}
                                 </p>
