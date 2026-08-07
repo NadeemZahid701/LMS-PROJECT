@@ -168,11 +168,11 @@ Distributed under the MIT License. See `LICENSE.md` for more information.
 
 ## Contact
 
-Tuman Sutradhar
+NADEEM ZAHID
 
-- GitHub: [@tumansutradhar](https://github.com/tumansutradhar)
-- Email: connect.tuman@gmail.com
-- LinkedIn: [Tuman Sutradhar](https://www.linkedin.com/in/tumansutradhar/)
+- GitHub: [@nadeemzahid](https://github.com/NadeemZahid701)
+- Email: nz701720@gmail.com
+- LinkedIn: [Nadeem Zahid](https://www.linkedin.com/in/nadeemzahid728/)
 
 Project Link: [https://github.com/NadeemZahid701/LMS-PROJECT](https://github.com/NadeemZahid701/LMS-PROJECT)
 
@@ -183,3 +183,4 @@ Project Link: [https://github.com/NadeemZahid701/LMS-PROJECT](https://github.com
 - MongoDB and Mongoose resources
 - JWT authentication best practices
 - Educational technology inspiration
+
